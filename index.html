@@ -275,7 +275,7 @@ footer{text-align:center;margin-top:28px;font-size:12px;color:var(--muted);opaci
 
 <main>
   <header>
-    <div class="kicker">Advent 2026 · Laos Edition</div>
+    <div class="kicker">Advent 2026</div>
     <h1 id="title"></h1>
     <div class="sub" id="sub"></div>
     <div class="countdown" id="countdown"></div>
@@ -313,7 +313,7 @@ const isToday = d => {const n=new Date();return n.getFullYear()===YEAR&&n.getMon
 
 /* ---------- Header ---------- */
 $('#title').innerHTML = K.name+'s <em>Advents</em>kalender';
-$('#sub').textContent = '24 Türchen aus China nach Laos · von '+K.von;
+$('#sub').textContent = '24 Türchen aus China nach Laos';
 $('#foot').textContent = 'Gebaut in China, geöffnet in Laos · '+K.von;
 document.title = K.name+'s Adventskalender';
 if(PREVIEW){const b=document.createElement('div');b.className='preview-banner';b.innerHTML='Vorschau: alle Türchen offen (nur für dich) · <button id="reset">Alles zurücksetzen</button>';document.body.appendChild(b);
