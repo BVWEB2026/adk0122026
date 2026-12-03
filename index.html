@@ -290,6 +290,7 @@ footer{text-align:center;margin-top:28px;font-size:12px;color:var(--muted);opaci
 <div id="toast"></div>
 
 <script src="inhalt.js"></script>
+<script src="bilder/medien.js"></script>
 <script>
 (function(){
 "use strict";
@@ -350,6 +351,13 @@ const palettes = [
 ];
 const flakeSVG = '<svg class="flake" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2"/></svg>';
 const byDay = {}; K.tueren.forEach(t => byDay[t.tag]=t);
+const M = window.MEDIEN || null;
+const mList = d => (M && M[d] ? M[d] : []).map(x => typeof x==='string' ? {src:x} : x);
+const posterFor = u => { if(!M) return null; for(const k in M){ for(const x of mList(k)){ if(x.src===u) return x.poster||null; } } return null; };
+const thumbFor = d => { const l=mList(d); for(const x of l){ if(!/\.(mp4|mov|webm)$/i.test(x.src)) return x.src; if(x.poster) return x.poster; } return null; };
+function setThumb(cell,d){ const ph=cell.querySelector('.ph'); if(!ph || ph.dataset.set) return; ph.dataset.set=1;
+  if(M){ const t=thumbFor(d); if(t) ph.style.backgroundImage='url("'+t+'")'; }
+  else ph.style.backgroundImage = exts.map(e=>'url("bilder/'+d+'.'+e+'")').join(','); }
 const exts = ['jpg','jpeg','png','JPG','JPEG','PNG','webp'];
 
 const grid = $('#grid');
@@ -360,10 +368,9 @@ order.forEach((d,idx) => {
   cell.className = 'cell '+(sizes[d]||'');
   cell.dataset.day = d;
   cell.style.animationDelay = (idx*35)+'ms';
-  const bgUrls = exts.map(e=>'url("bilder/'+d+'.'+e+'")').join(',');
   const fx = 10+((d*37)%60), fy = 8+((d*53)%60);
   cell.innerHTML =
-    '<div class="inside"><span class="emo">'+(t.icon||'🎁')+'</span><div class="ph" style=\''+'background-image:'+bgUrls+'\'></div></div>'+
+    '<div class="inside"><span class="emo">'+(t.icon||'🎁')+'</span><div class="ph"></div></div>'+
     '<div class="door" style="--g:linear-gradient(145deg,'+p[1]+','+p[0]+')">'+
       '<div class="face front">'+
         (d===24?'<div class="ribbon-v"></div><div class="ribbon-h"></div>':'')+
@@ -373,7 +380,7 @@ order.forEach((d,idx) => {
       '</div>'+
       '<div class="face back"></div>'+
     '</div>';
-  if(opened.has(d)) cell.classList.add('open');
+  if(opened.has(d)){ cell.classList.add('open'); setThumb(cell,d); }
   if(isToday(d)) cell.classList.add('today');
   if(!isUnlocked(d)) cell.classList.add('locked');
   cell.addEventListener('click', () => onDoor(cell,d));
@@ -403,7 +410,7 @@ function onDoor(cell,d){
   const b = cell.getBoundingClientRect();
   if(!cell.classList.contains('open')){
     cell.querySelector('.door').style.transform='';
-    cell.classList.add('open');
+    cell.classList.add('open'); setThumb(cell,d);
     opened.add(d); store.set(KEY+'-open',[...opened]); updateProgress();
     sfx('open'); setTimeout(()=>confetti(b.left+b.width/2,b.top+b.height/2, d===24?160:70), 250);
     if(d===24){ setTimeout(()=>fireworks(6),400); sfx('jingle'); }
@@ -443,7 +450,7 @@ function openModal(d){
   if(gal) findPhotos(d).then(us => {
     if(!us.length || !gal.isConnected) return;
     gal.classList.toggle('multi', us.length>1);
-    gal.innerHTML = us.map((u,i)=>'<figure class="pol" style="--r:'+(i%2?1.5:-1.3)+'deg;animation-delay:'+(i*90)+'ms">'+(isVideo(u)?'<div class="vwrap"><video src="'+u+'#t=0.1" playsinline preload="metadata"></video><button class="vplay" aria-label="Abspielen">▶</button><div class="verr">Dieses Video kann der Browser nicht abspielen.<br>Tipp: als .mp4 (H.264) exportieren.<br><a href="'+u+'" target="_blank" rel="noopener">Video direkt öffnen</a></div></div>':'<img src="'+u+'" alt="">')+'<figcaption>'+esc(t.ort||'')+'</figcaption></figure>').join('');
+    gal.innerHTML = us.map((u,i)=>'<figure class="pol" style="--r:'+(i%2?1.5:-1.3)+'deg;animation-delay:'+(i*90)+'ms">'+(isVideo(u)?'<div class="vwrap"><video '+(posterFor(u)?'src="'+u+'" poster="'+posterFor(u)+'" preload="none"':'src="'+u+'#t=0.1" preload="metadata"')+' playsinline></video><button class="vplay" aria-label="Abspielen">▶</button><div class="verr">Dieses Video kann der Browser nicht abspielen.<br>Tipp: als .mp4 (H.264) exportieren.<br><a href="'+u+'" target="_blank" rel="noopener">Video direkt öffnen</a></div></div>':'<img src="'+u+'" alt="">')+'<figcaption>'+esc(t.ort||'')+'</figcaption></figure>').join('');
     if(us.length>1){ const hint=document.createElement('div'); hint.className='swipe-hint'; hint.textContent='← wischen für mehr ('+us.length+') →'; gal.after(hint); }
     gal.querySelectorAll('img').forEach(im => im.onclick = () => lightbox(im.src));
     gal.querySelectorAll('.vwrap').forEach(w => {
@@ -485,6 +492,7 @@ const probe = u => new Promise(res => { const i=new Image(); i.onload=()=>res(tr
 async function firstExisting(name){ for(const e of IMG_EXT){ const u='bilder/'+name+'.'+e; if(await probe(u)) return u; } for(const e of VID_EXT){ const u='bilder/'+name+'.'+e; if(await probeVideo(u)) return u; } return null; }
 const photoCache = {};
 function findPhotos(d){
+  if(M) return Promise.resolve(mList(d).map(x=>x.src));
   if(!photoCache[d]) photoCache[d] = (async () => { const out=[]; for(let i=1;i<=6;i++){ const u=await firstExisting(i===1?String(d):d+'-'+i); if(!u) break; out.push(u); } return out; })();
   return photoCache[d];
 }
@@ -791,6 +799,9 @@ function showIntro(){
     setTimeout(()=>{ intro.style.display='none'; todayHint(); },800);
   };
 }
+
+/* ---------- Heutiges Türchen vorladen ---------- */
+setTimeout(()=>{ if(!M) return; for(let d=1;d<=24;d++){ if(isUnlocked(d) && !opened.has(d) && (isToday(d)||PREVIEW&&d<=3)){ mList(d).forEach(x=>{ const u=x.poster||(/\.(mp4|mov|webm)$/i.test(x.src)?null:x.src); if(u){ const i=new Image(); i.src=u; } }); } } }, 2500);
 
 /* ---------- Start ---------- */
 resize(); addEventListener('resize', resize);
