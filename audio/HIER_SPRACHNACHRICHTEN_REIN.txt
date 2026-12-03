@@ -1,0 +1,3 @@
+Optional: Sprachnachrichten hier rein, benannt nach der Türchen-Nummer:
+12.mp3 oder 12.m4a -> Player hinter Türchen 12
+Diese Datei kannst du löschen.
