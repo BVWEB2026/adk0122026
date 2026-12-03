@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1026">
-<title>Adventskalender</title>
+<title>Für dich 🎁</title>
+<meta property="og:title" content="Für dich 🎁">
+<meta property="og:description" content="Antippen zum Öffnen">
+<meta name="description" content="Antippen zum Öffnen">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" media="print" onload="this.media='all'">
@@ -315,7 +318,7 @@ const isToday = d => {const n=new Date();return n.getFullYear()===YEAR&&n.getMon
 $('#title').innerHTML = K.name+'s <em>Advents</em>kalender';
 $('#sub').textContent = '24 Türchen';
 
-document.title = K.name+'s Adventskalender';
+document.title = 'Für '+K.name+' 🎁';
 if(PREVIEW){const b=document.createElement('div');b.className='preview-banner';b.innerHTML='Vorschau: alle Türchen offen (nur für dich) · <button id="reset">Alles zurücksetzen</button>';document.body.appendChild(b);
   b.querySelector('#reset').onclick=()=>{try{localStorage.removeItem(KEY+'-open');localStorage.removeItem(KEY+'-roaches');localStorage.removeItem(KEY+'-intro')}catch(e){} location.reload();};}
 
