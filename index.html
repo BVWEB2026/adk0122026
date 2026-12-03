@@ -313,8 +313,8 @@ const isToday = d => {const n=new Date();return n.getFullYear()===YEAR&&n.getMon
 
 /* ---------- Header ---------- */
 $('#title').innerHTML = K.name+'s <em>Advents</em>kalender';
-$('#sub').textContent = '24 Türchen aus China nach Laos';
-$('#foot').textContent = 'Gebaut in China, geöffnet in Laos · '+K.von;
+$('#sub').textContent = '24 Türchen';
+
 document.title = K.name+'s Adventskalender';
 if(PREVIEW){const b=document.createElement('div');b.className='preview-banner';b.innerHTML='Vorschau: alle Türchen offen (nur für dich) · <button id="reset">Alles zurücksetzen</button>';document.body.appendChild(b);
   b.querySelector('#reset').onclick=()=>{try{localStorage.removeItem(KEY+'-open');localStorage.removeItem(KEY+'-roaches');localStorage.removeItem(KEY+'-intro')}catch(e){} location.reload();};}
